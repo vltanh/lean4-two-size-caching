@@ -1,0 +1,507 @@
+\documentclass[11pt,reqno,oneside]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,graphicx,booktabs,xcolor}
+\usepackage[letterpaper,textwidth=6.0in,textheight=8.8in,centering,headsep=17pt]{geometry}
+\usepackage{microtype}
+\definecolor{ink}{HTML}{154864}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={Strong NP-completeness of offline caching with any two page sizes}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\saveval}{\operatorname{save}}
+\newcommand{\colprob}{\textsc{3-Colorability}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\poly}{\operatorname{poly}}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\title[Offline caching with two page sizes]{Strong NP-completeness of offline caching\\with any two page sizes}
+\date{Research draft, December 17, 2026}
+\begin{document}
+\begin{abstract}
+Fix any two positive integer sizes $a<b$ and a positive integer miss cost for
+each size. We prove that the offline caching decision problem is strongly
+NP-complete even if every page is requested exactly twice. The result holds
+both when misses require loading and when bypass is allowed. It answers
+Question~1.2 of Folwarczn\'y and Sgall for sizes $1$ and $2$ in both the
+fault and bit models. The reduction encodes a color by the missing position
+in a triple. Two ordered lists of tests force that color to remain unchanged
+during all edge checks. Pairs of auxiliary pages implement the tests while the cache capacity
+stays fixed throughout the trace. We also give a linear-size encoding
+into $3$-CNF for any fixed number of page types, yielding a subexponential
+exact algorithm in the number of requests.
+\end{abstract}
+\maketitle
+
+\section{The problem and the result}
+
+An initially empty cache has integer capacity $C$. Each page has an integral
+size at most $C$. A hit costs zero. On a miss the service pays the page's
+cost and, under the \emph{forced} policy, must fit the whole page into the
+cache, possibly evicting other pages. Evictions are free and can be immediate.
+The \emph{optional} policy also allows bypass, paying the miss cost without
+inserting the page. The trace is known in advance. The question is whether
+the total cost can be at most a given integer $K$.
+
+\begin{theorem}\label{thm:main}
+Fix integers $1\le a<b$ and $p,q\ge 1$. Pages of size $a$ cost $p$ per
+miss and pages of size $b$ cost $q$. For each policy the decision problem
+is strongly NP-complete, even on traces in which every page occurs exactly
+twice. Capacity is part of the input.
+\end{theorem}
+
+The \emph{fault model} takes $p=q=1$ and the \emph{bit model} takes
+$(p,q)=(a,b)$. The same result applies to fixed positive rational costs
+by clearing denominators. In particular, the ratio $b/a$ can be arbitrarily
+close to one. The construction even makes $b/C$ tend to zero.
+
+\subsection*{Context}
+The offline optimum serves as a benchmark for caches of variable-size
+objects, for example in the analysis of CDN and storage traces by Berger,
+Beckmann and Harchol-Balter~\cite{BBH}. Chrobak et al.~\cite{CWMX}
+proved strong hardness in both cost models. Bonsma, Schulz and
+Wiese~\cite{BSW} obtained hardness for unsplittable flow on a uniform
+path with demands $1,2,3$ and general profits. Folwarczn\'y and
+Sgall~\cite{FS} proved strong hardness for sizes $1,2,3$ in both cost
+models and asked whether two sizes $1,2$ suffice. Their use of ordered
+requests and counting savings over blocks motivates our construction.
+Here equality in a counting bound enforces monotonicity exactly, and
+a pair of small pages tests two prescribed omissions.
+
+\section{Encoding a coloring by ordered tests}\label{sec:tests}
+
+Let $G$ be a simple graph with $n\ge 1$ vertices and $m$ edges. Assign
+two triples $X_v,Y_v$ to each vertex $v$. Arrange these $2n$ triples in
+any fixed order and concatenate them, obtaining $6n$ columns. Positions
+within each triple are labeled $1,2,3$ from left to right. A state selects
+two positions per triple. The \emph{value} of a triple is its missing label.
+Write $x_v,y_v$ for the two values at $v$.
+
+\begin{center}
+\includegraphics[width=.89\linewidth]{states.pdf}\par
+\small Dark positions are selected. Moving selections to the right decreases the missing label.
+\end{center}
+
+A test $(A,i;B,j)$ on distinct triples forbids the simultaneous values
+$A=i$ and $B=j$. Thus at least one of the columns $(A,i),(B,j)$ must
+be selected. The list below is read from top to bottom. Within each phase
+process the indicated vertices or edges in any fixed order, keeping each
+group of three tests in the displayed order.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Phase & Pair of triples & Forbidden pairs in order\\
+\midrule
+Opening, for each $v$ & $(X_v,Y_v)$ & $(3,3),\ (3,2),\ (2,3)$\\
+Edges, for each $uv$ & $(X_u,X_v)$ & $(1,1),\ (2,2),\ (3,3)$\\
+Closing, for each $v$ & $(X_v,Y_v)$ & $(2,1),\ (1,2),\ (1,1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{lem:lock}
+There is a sequence of states passing all the tests, with every value
+nonincreasing in time, if and only if $G$ is 3-colorable.
+\end{lemma}
+\begin{proof}
+For a proper coloring $c$ use $x_v=c(v)$ and $y_v=4-c(v)$ throughout.
+These values have sum four and no edge is monochromatic.
+
+Conversely, after the opening tests for $v$ we have $x_v+y_v\le 4$.
+Indeed, the pair $(3,3)$ cannot recur after the first test. If $(3,2)$
+occurred after the second test, the pair at that test would have been
+$(3,2)$ or $(3,3)$, both impossible. The same argument excludes $(2,3)$
+after the third test. These are all pairs with sum exceeding four.
+
+Before the closing tests for $v$ we have $x_v+y_v\ge 4$. A pair $(1,1)$
+would persist until the last test. Starting from $(2,1)$, the only way to
+pass its test is to reach $(1,1)$, which would fail the last test. Starting
+from $(1,2)$ leads to the same contradiction at its own test or at the last
+one. This treats all pairs with sum below four.
+
+Consequently, from the end of the opening phase until the start of the
+closing phase each sum is exactly four. Both summands are nonincreasing,
+so neither can change. Each edge is tested against all three equal pairs
+with the same values throughout. The $x_v$ therefore give a proper coloring.
+\end{proof}
+
+\section{Building the trace}\label{sec:trace}
+
+\subsection*{Savings and intervals}
+Every page $z$ in the construction occurs twice. A page is \emph{live}
+at cuts between its first and second requests, regardless of the cache
+contents. Call it \emph{selected} if its second request hits. Such a page
+must stay resident throughout its live interval. Put $W=\sum_z\cost(z)$,
+counting each page once. The total savings against missing every request is
+\begin{equation}\label{eq:save}
+\saveval=2W-\text{total cost}=\sum_{z\text{ selected}}\cost(z).
+\end{equation}
+Under bypass a set of selections is feasible precisely when the selected
+live sizes at each cut sum to at most $C$. Under forced loading one must
+also fit the current request together with all selected pages whose
+intervals strictly span that request. These conditions suffice by keeping
+only selected pages between their two requests and evicting all other pages
+immediately after service. In particular, at a selected page's second
+request the current page is counted just once.
+
+\subsection*{Rows and snapshots}
+Write $M=4n$ for the desired number of selected positions. Call size $a$
+light and size $b$ heavy. There are $T=6n+3m$ tests. Use the $R=2T+3$ rows
+\[
+ F,\ H,\ \tau_1,\ H,\ \tau_2,\ H,\ \ldots,\ \tau_T,\ H,\ Z,
+\]
+where each occurrence of $H$ is a separate neutral row. The rows describe
+the available columns and their sizes.
+\begin{itemize}
+\item $F$ offers positions $1,2$ in each triple and $Z$ offers positions
+$2,3$. All offered columns in these rows are heavy.
+\item A neutral row offers every column, all heavy.
+\item A test row offers every column. Exactly the two columns named by
+the test are light. The remaining columns are heavy.
+\end{itemize}
+
+Each row contains $L=\operatorname{lcm}(p,q)$ consecutive observation
+points called \emph{snapshots}. The total number is $S=RL$. In each
+offered column of a row partition its $L$ snapshots into consecutive blocks
+of length $p$ for a light column or $q$ for a heavy one. Use a fresh
+\emph{core page} of that size for each block. Thus each core page is live
+at exactly as many snapshots as its cost. A page never continues across a
+row boundary. Unit costs give one snapshot per row.
+
+\subsection*{Order of requests}
+Start a core page by its first request and end it by its second. Before the
+first snapshot start all its pages, and after the last snapshot end the
+remaining pages. Between consecutive snapshots process columns from left
+to right. In an unchanged column do nothing. In a changed column end the
+old page, if present, then start the new one, if present. At most one core
+page per column is live. At most two live core pages are light, and if two
+are present they belong to the same test. This follows from the neutral
+rows separating tests and the end-before-start order.
+
+\subsection*{Implementing a space limit}
+Place a mark immediately after \emph{each} core request and a distinct mark
+at \emph{each} snapshot. Marks with the same core configuration are kept
+separate. In particular, snapshots with no intervening core request still
+get their own marks. Set
+\[
+ U=bM,\qquad V=b(M-1)+a,\qquad C=bM+a+b.
+\]
+At a mark let $d$ count all live light core pages, including unselected
+ones. Replace the mark by two consecutive groups of four requests each.
+Each group uses two fresh \emph{guard pages} $g,h$ and requests them in
+the order $g,h,g,h$. Their costs follow their sizes as usual.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Live light core pages & Sizes of $(g,h)$ & Space left when both reside\\
+\midrule
+$d=0$ or $1$ & $(a,b)$ & $C-a-b=U$\\
+$d=2$ & $(b,b)$ & $C-2b=V$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All guard identifiers are distinct across groups. This completes the
+trace. The physical cache has the same capacity $C$ at all requests.
+Let $G_0$ be the sum of the costs of all guard pages, each counted once.
+Set the target savings and decision budget to
+\begin{equation}\label{eq:target}
+ B=G_0+MS,\qquad K=2W-B.
+\end{equation}
+The available core pages at every snapshot number at least $M$, so
+$B\le W$ by the block lengths. For sizes $1,2$ the capacity is $8n+3$,
+and the two space limits are $8n$ and $8n-1$.
+
+\section{Why the bound is exact}
+
+\begin{lemma}\label{lem:sat}
+Under either policy, savings are at most $B$. In any schedule attaining
+$B$, all guards are selected. The number of selected live core pages is
+$M$ at each snapshot and at most $M$ at every mark. At a mark with $M$
+selected core pages and $d=2$, at least one light core page is selected.
+\end{lemma}
+
+\begin{proof}
+At the cut after $g,h$ in either group, at most two live pages, including
+the guards, are light. A set of $M+3$ such pages would require at least
+\[
+ (M+1)b+2a=C+a>C.
+\]
+Thus at most $M+2$ selected pages in total can span that cut. If $k_t$
+selected core pages are live at snapshot $t$, then in \emph{each} of its
+two groups at least $(k_t-M)_+$ guard pages must be unselected. Here
+$u_+=\max(u,0)$. A selected core page spans the entire mark, and all guard
+pages are distinct and cost at least one. Writing $D$ for the cost of
+unselected guards over the whole trace, we obtain
+\[
+ D\ \ge\ 2\sum_{t=1}^S(k_t-M)_+.
+\]
+Each selected core page contributes one to $k_t$ at exactly as many
+snapshots as its cost. Hence its savings are accounted for exactly, giving
+\begin{align*}
+ B-\saveval
+ &=D+\sum_{t=1}^S(M-k_t)\\
+ &\ge \tfrac12 D+\sum_{t=1}^S(M-k_t)_+\ \ge\ 0 .
+\end{align*}
+Equality forces $D=0$ and $k_t=M$ for all $t$. With all guards selected,
+the same $M+2$ bound at every mark leaves room for at most $M$ selected
+core pages. When $d=2$, $M$ heavy core pages alone would use $bM>V$.
+\end{proof}
+
+For the converse direction we will use the following exact local rule.
+A choice of at most $M$ live core pages fits the space limit at a mark
+unless it consists of $M$ heavy pages and $d=2$. Indeed, $M-1$ pages
+always fit, and one light page reduces the load of $M$ pages to at most
+$V$. If every mark satisfies this rule, both guards in every group can
+be retained. Forced service is feasible too. No guard need stay beyond its
+group. Immediately before any core request the previously selected load
+is at most $U$ by the preceding mark, or zero initially. There is room for
+the current page since $U+b\le C$. This argument also covers an unselected
+page that must be loaded on its second request.
+
+\begin{lemma}\label{lem:prefix}
+In a schedule attaining $B$, at every snapshot each triple has exactly two
+selected positions, and its missing label is nonincreasing in time.
+\end{lemma}
+\begin{proof}
+Let $P_t(r)$ count selected positions in the first $r$ columns at
+snapshot $t$. Immediately after processing the first $r$ columns on the
+way to snapshot $t+1$, the selected live core count is
+\[
+ P_{t+1}(r)+M-P_t(r).
+\]
+The prefix already has its new configuration and the suffix still has its
+old one. A page spanning both snapshots has the same selection in both.
+This cut has the core configuration of the latest mark, even if some
+columns caused no requests. By Lemma~\ref{lem:sat} its count is at most
+$M$. Thus
+\begin{equation}\label{eq:prefix}
+ P_{t+1}(r)\le P_t(r)\qquad(0\le r\le 6n).
+\end{equation}
+At the first and last snapshots all offered positions are selected. For
+$r=3j$ both endpoint counts are $2j$, so $P_t(3j)=2j$ always. Subtracting
+adjacent such equalities gives two selections per triple. Within a triple
+the selected count in its first $i$ positions is $i-\mathbf{1}_{\{x\le i\}}$
+when the missing label is $x$. Inequality~\eqref{eq:prefix} for $i=1,2$
+therefore makes $x$ nonincreasing.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We reduce from \colprob~\cite{GJS}. If the decision budget is met, the
+savings attain $B$ by Lemma~\ref{lem:sat}. Read the first snapshot in each
+test row. At least one of its two light positions is selected, so its test
+passes. Lemma~\ref{lem:prefix} gives the required monotonicity, and
+Lemma~\ref{lem:lock} yields a proper coloring.
+
+For the reverse implication, take a proper coloring $c$. Select all
+offered positions in $F,Z$. In every other row omit exactly $c(v)$ in
+$X_v$ and $4-c(v)$ in $Y_v$. This selects whole core pages since the choices
+are constant within a row. Each missing label runs from $3$ to its chosen
+value and finally to $1$. Thus~\eqref{eq:prefix} holds and the mixed count
+in the proof of Lemma~\ref{lem:prefix} is at most $M$ after each completed
+column. Inside a column the old page ends first, so the count cannot exceed
+the larger count at its two boundaries. The initial starts and final ends
+also respect $M$.
+
+Whenever two light pages are live they come from a single test. At least
+one is selected because that test passes and selections are constant in
+its row. This covers transitions into and out of the row as well as block
+changes within it. The local rule after Lemma~\ref{lem:sat} therefore allows
+all guards to be selected even under forced service. Exactly $M$ core pages
+are selected at each snapshot. The savings are $B$.
+
+For fixed parameters there are $O(n(n+m))$ core pages and marks. Each
+mark contributes eight requests. Every page occurs twice, $C=4bn+a+b$,
+and $K$ is at most twice the sum of page costs. All numerical inputs are
+polynomially bounded. A set of selections is a polynomial certificate by
+the cut and service conditions in Section~\ref{sec:trace}. This proves
+strong NP-completeness.
+\end{proof}
+
+\section{Consequences and scope}
+
+\subsection*{One size}
+With a single size $a$ put $h=\lfloor C/a\rfloor$. For optional service,
+selecting reuse intervals gives a zero--one program with capacity $h$ at
+each cut. For forced service add a bound $h-1$ for intervals strictly
+spanning each request. In chronological order, interleaving cuts and
+requests, each variable occurs in consecutive rows. The consecutive-ones property makes the matrix totally
+unimodular. Appending signed unit rows for the variable bounds preserves
+total unimodularity. The linear relaxation thus has an integral optimum.
+The same argument works with more occurrences by using one variable per
+gap between consecutive requests to each page. This establishes the
+one-size versus two-size boundary for exact optimization.
+
+\begin{corollary}\label{cor:ufp}
+On a path of uniform edge capacity, choosing a subset of tasks with total
+profit at least a threshold is strongly NP-complete for any two fixed demands
+$a<b$ and corresponding fixed positive integer profits $p,q$. All task
+endpoints may be pairwise distinct.
+\end{corollary}
+\begin{proof}
+Use a path vertex per request and an edge per intervening cut. Give each
+page one task between its two requests with demand its size and profit its
+cost. The capacity constraints are precisely the optional-policy cut
+constraints. Use threshold $B$ from~\eqref{eq:target}.
+\end{proof}
+
+\subsection*{A direct algorithm}
+For traces with two requests per page, let $w$ be the maximum number of
+live pages at a cut. Sweep the trace, retaining the best savings for each
+selected subset of live pages. At a first request branch on selection and
+check the service rule. At a second request collect the saving if selected
+and remove the page from the state. Identical subsets have identical
+future options. This takes $2^w\poly(N)$ time on $N$ requests for fixed
+sizes and costs. For fixed capacity one can enumerate only subsets of
+size at most $\lfloor C/a\rfloor$, giving polynomial time.
+
+\section{A linear encoding and a subexponential algorithm}
+
+We now allow arbitrarily many requests per page. A \emph{retention set}
+specifies which gaps between consecutive requests to the same page
+are served by keeping that page. Counting these sets distinguishes hit
+patterns without counting different eviction times for the same pattern.
+
+\begin{theorem}\label{thm:upper}
+Fix the number of page types, each specifying a positive integer size and
+a positive integer miss cost. The numerical values may be part of the
+input. For either policy a trace of $N$ requests and a budget admit a
+polynomial-time encoding by a $3$-CNF with $O(N)$ variables and clauses.
+Its satisfying assignments are in bijection with feasible retention sets
+meeting the budget. Using the sparse counting result of~\cite{OAI,Exp},
+one can compute the optimum and count optimal retention sets in time
+\[
+ 2^{O\left(N(\log\log N)^2/\sqrt{\log N}\right)}
+ \poly(\text{input length}).
+\]
+\end{theorem}
+
+\begin{proof}
+Use one Boolean variable per gap. At a request to a page of size $s$ let
+$x^-$ and $x^+$ be its incoming and outgoing gap variables, with an
+absent variable treated as zero. Concatenate the following signed changes
+in cache load in trace order:
+\[
+ \begin{array}{ll}
+ \text{optional}& -s x^-,\quad s x^+,\\
+ \text{forced}& -s x^-,\quad s,\quad -s,\quad s x^+ .
+ \end{array}
+\]
+Removing the incoming gap leaves only strictly spanning pages. The two
+extra changes under forced service count the current page once during
+service, even on a hit. Hence the maximum prefix sum is at most $C$ exactly
+when the chosen gaps are feasible. Savings are the sum of the selected
+gap costs. They must reach the cost of missing every request minus the
+budget.
+
+First suppose sizes and costs are bounded constants. At a node of a
+balanced binary tree store the sum $s$ of its sublist and the maximum
+prefix sum $u$ including the empty prefix. Combine the children by
+\[
+ (s_1,u_1),(s_2,u_2)\ \longmapsto\
+ \big(s_1+s_2,\ \max\{u_1,s_1+u_2\}\big).
+\]
+Pad with zeros to a power of two. A node covering $h$ changes needs
+$O(\log(2h))$ bits and that many bounded fan-in gates for addition,
+comparison and selection. Use a second tree to sum savings. At the roots
+compare against the thresholds, deciding comparisons outside the possible
+range in preprocessing. Summing over levels gives $O(N)$ gates since
+$\sum_{j\ge0}(j+1)/2^j$ converges.
+
+For arbitrary binary coefficients and a fixed number $d$ of types, store
+the sums as signed $d$-vectors of type counts. For each peak store a
+vector attaining it, breaking ties to the left. Use vector addition and
+compare peak candidates by scalar products with the size vector. At a node
+covering $h$ changes, differences between candidate vectors have entries
+of magnitude at most $2h$.
+
+Here is the fixed-dimensional weight compression we need (see also Frank
+and Tardos~\cite{FT}). For an integer vector $w$ in fixed dimension $k$,
+preserve the signs of $w\cdot z$ for all integer $z$ with
+$\|z\|_\infty\le 2h$. On an unknown vector $y$ impose $y\cdot z=0$
+for zero signs and $y\cdot z\ge1$ for positive signs, reversing $z$ for
+negative signs. The original $w$ is feasible. Tests on coordinate vectors
+constrain each coordinate to a half-line or to zero. Thus the polyhedron
+contains no line and has a vertex. Enumerating $k$ independent tight
+constraints and checking feasibility finds a vertex in polynomial time
+in $h$ and the input length for fixed $k$. By Cramer's rule, multiplying
+by the absolute determinant of the tight system gives integer coordinates
+of magnitude $O_k((2h)^k)$ preserving every required sign.
+
+Compress the weights separately at each tree level. For the root comparisons
+include the threshold as an extra coefficient with multiplier $-1$.
+This works for both load and savings. Hardwire the compressed coefficients
+into the circuit. Ordinary multiplication and addition now use
+$O_d(\log^2(2h))$ gates per node. The total remains linear since
+$\sum_{j\ge0}(j+1)^2/2^j$ converges.
+
+Use one variable for each gate of fan-in at most two and enforce its full
+truth table with clauses of width at most three. Require both output
+comparisons to hold. Each gap assignment has exactly one extension to
+the gate equations. The sparse counting bound~\cite{OAI,Exp} therefore
+counts feasible sets at a given budget. Binary search for the smallest
+feasible budget takes polynomially many calls. Counting at that budget
+gives the number of optimal sets. A witness can also be recovered by
+fixing gap variables one at a time while preserving feasibility.
+\end{proof}
+
+
+\subsection*{Interpretation}
+Knowing the future, limiting the number of size classes to two, and
+allowing only one reuse per object still leave a hard exact benchmark.
+The reduction does not establish a constant approximation gap or a
+typical-case lower bound for production traces.
+
+\subsection*{Implementation checks}
+The accompanying code constructs the literal traces and solves a binary
+feasibility problem with one potential saving per page and the cut and
+service constraints of Section~\ref{sec:trace}. Across 19 traces and two
+policies, all 38 decisions agreed with direct graph coloring. For example,
+with sizes $1,2$ and unit costs, $K_4$ produces 37,992 requests with
+capacity 35 and an unattainable budget of 19,676. Deleting one edge gives
+35,352 requests and an attainable budget of 18,308 at the same capacity.
+
+For the larger traces the solver checks additional upper bounds by
+counting the maximum number of pages that can fit at designated cuts.
+Each page contributes at most its cost in unit credits to a given bound.
+When the bound equals the target, each of its terms must be tight. This
+preprocessing uses the raw intervals and lists of cut indices. Feasible
+solutions are replayed request by request. The proof above is independent
+of the numerical solver and these checks. A separate implementation of
+the bounded-coefficient encoding checks its clauses against direct service
+on short traces with repeated requests.
+
+\begin{thebibliography}{9}
+\bibitem{BBH}
+D.~S. Berger, N.~Beckmann and M.~Harchol-Balter,
+\emph{Practical bounds on optimal caching with variable object sizes},
+\href{https://arxiv.org/abs/1711.03709}{arXiv:1711.03709} (2017).
+\bibitem{BSW}
+P.~Bonsma, J.~Schulz and A.~Wiese,
+\emph{A constant factor approximation algorithm for unsplittable flow on paths},
+\href{https://arxiv.org/abs/1102.3643}{arXiv:1102.3643} (2011).
+\bibitem{CWMX}
+M.~Chrobak, G.~J. Woeginger, K.~Makino and H.~Xu,
+\emph{Caching is hard---even in the fault model},
+\href{https://doi.org/10.1007/s00453-011-9502-9}{Algorithmica \textbf{63} (2012), 781--794}.
+\bibitem{FT}
+A.~Frank and \'E.~Tardos,
+\emph{An application of simultaneous Diophantine approximation in combinatorial optimization},
+\href{https://doi.org/10.1007/BF02579200}{Combinatorica \textbf{7} (1987), 49--65}.
+\bibitem{FS}
+L.~Folwarczn\'y and J.~Sgall,
+\emph{General caching is hard: even with small pages},
+\href{https://doi.org/10.1007/s00453-016-0185-0}{Algorithmica \textbf{79} (2017), 319--339}.
+See \href{https://iuuk.mff.cuni.cz/~sgall/ps/hardness_small_pages.pdf}{Question~1.2, p.~3}
+and \href{https://arxiv.org/abs/1506.07905}{arXiv:1506.07905} (2015).
+\bibitem{GJS}
+M.~R. Garey, D.~S. Johnson and L.~Stockmeyer,
+\emph{Some simplified NP-complete graph problems},
+\href{https://doi.org/10.1016/0304-3975(76)90059-1}{Theoret. Comput. Sci. \textbf{1} (1976), 237--267}.
+\bibitem{OAI}
+OpenAI, \emph{The exponential time hypothesis is false},
+\href{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}{preprint, October 25, 2026}.
+\bibitem{Exp}
+R.~O'Donnell, \emph{Some exposition of \lq\lq The Exponential Time Hypothesis Is False\rq\rq},
+\href{https://www.cs.cmu.edu/~odonnell/some_eth_false_exposition.pdf}{October 30, 2026}, Section~1.
+\end{thebibliography}
+\end{document}
