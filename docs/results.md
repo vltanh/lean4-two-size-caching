@@ -6,7 +6,7 @@ The numbering follows the [manuscript](paper/main.pdf). Names beginning with `Ca
 
 | Manuscript | Lean result | Scope |
 | --- | --- | --- |
-| [Theorem 1](paper/sections/introduction.tex) | [`Caching.reduction`](../TwoSizeCaching/Reduction.lean) | For any positive integer sizes $a<b$, positive prices $p,q$ and either policy, `Meets` at row length $\operatorname{lcm}(p,q)$ is equivalent to a proper coloring. |
+| [Theorem 1](paper/sections/introduction.tex) | [`Caching.reduction`](../TwoSizeCaching/Reduction.lean) | For positive integer sizes $a<b$, positive integer prices $p,q$ and either policy, set the row length to the least common multiple of $p$ and $q$. Then `Meets` holds exactly when the graph is 3-colorable. |
 | [Lemma 2](paper/sections/tests.tex) | [`Caching.lock`](../TwoSizeCaching/Lock.lean) | Every passing monotone sequence yields a coloring. A coloring gives constant passing labels. |
 | [Savings and intervals](paper/sections/trace.tex) | [`savings` and `Caching.interval_service`](../TwoSizeCaching/Path.lean) | A permutation of ordered request pairs induces the hit and retention events. The bill plus savings is $2W$. Forced service counts the current page once. |
 | [Blocks and prices](paper/sections/trace.tex) | [`Caching.core_credit`](../TwoSizeCaching/Blocks.lean) | For every positive period dividing the row length, summing the selected columns over snapshots counts the price of each retained block exactly once. |

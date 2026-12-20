@@ -12,10 +12,12 @@ How much harder does offline caching become when pages come in two sizes? With o
 
 ## Definitions
 
-A hit is free. A miss costs $p$ for size $a$ and $q$ for size $b$. **Forced loading** requires room for the page during service, even if it is evicted immediately. **Bypass** allows the cache to serve a miss without inserting the page. With $W$ the sum of page prices and $A$ the set of pages kept until their second requests, the bill is
+A hit is free. The miss cost $c_z$ of page $z$ is $p$ for size $a$ and $q$ for size $b$. **Forced loading** requires room for the page during service, even if it is evicted immediately. **Bypass** allows the cache to serve a miss without inserting the page.
+
+Let $W=\sum_z c_z$ and let $A$ be the set of pages kept between their requests. Each page is requested twice, so the total cost is
 
 $$
-2W-\sum_{z\in A}\operatorname{cost}(z).
+2W-\sum_{z\in A} c_z.
 $$
 
 The fault model sets $p=q=1$. The bit model sets $(p,q)=(a,b)$. For sizes $1,2$ the construction uses capacity $8n+3$ on a graph with $n$ vertices. [Definitions](TwoSizeCaching/Defs.lean) · [Trace construction](docs/paper/sections/trace.tex)

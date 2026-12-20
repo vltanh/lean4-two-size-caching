@@ -48,7 +48,7 @@ assert (len(trace.requests), trace.capacity, trace.budget) == (37992, 35, 19676)
 assert not decide(trace, forced=True)
 ```
 
-[reduction.py](../scripts/reduction.py) builds the trace without a coloring. For a colorable graph, `witness` maps colors to pages and `replay` computes actual cost and peak occupancy. Large coprime prices can make the trace long because each row contains $\operatorname{lcm}(p,q)$ snapshots.
+[reduction.py](../scripts/reduction.py) builds the trace without a coloring. For a colorable graph, `witness` maps colors to pages and `replay` computes actual cost and peak occupancy. The number of snapshots per row is the least common multiple of $p$ and $q$. Large coprime prices can therefore make the trace long.
 
 [solver.py](../scripts/solver.py) recovers intervals from requests. At each service it removes the incoming selection before checking whether the current page fits. A feasible assignment must pass replay. Infeasibility is a numerical result. A timeout raises an exception. Pass `seconds=` to `decide` to change the per-solve limit.
 
