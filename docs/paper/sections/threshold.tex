@@ -1,0 +1,107 @@
+\section{Why the bound is exact}
+
+\begin{lemma}\label{lem:sat}
+Under either policy, savings are at most $B$. In any schedule attaining
+$B$, all guards are selected. The number of selected live core pages is
+$M$ at each snapshot and at most $M$ at every mark. At a mark with $M$
+selected core pages and $d=2$, at least one light core page is selected.
+\end{lemma}
+
+\begin{proof}
+At the cut after $g,h$ in either group, at most two live pages, including
+the guards, are light. A set of $M+3$ such pages would require at least
+\[
+ (M+1)b+2a=C+a>C.
+\]
+Thus at most $M+2$ selected pages in total can span that cut. If $k_t$
+selected core pages are live at snapshot $t$, then in \emph{each} of its
+two groups at least $(k_t-M)_+$ guard pages must be unselected. Here
+$u_+=\max(u,0)$. A selected core page spans the entire mark, and all guard
+pages are distinct and cost at least one. Writing $D$ for the cost of
+unselected guards over the whole trace, we obtain
+\[
+ D\ \ge\ 2\sum_{t=1}^S(k_t-M)_+.
+\]
+Each selected core page contributes one to $k_t$ at exactly as many
+snapshots as its cost. Hence its savings are accounted for exactly, giving
+\begin{align*}
+ B-\saveval
+ &=D+\sum_{t=1}^S(M-k_t)\\
+ &\ge \tfrac12 D+\sum_{t=1}^S(M-k_t)_+\ \ge\ 0 .
+\end{align*}
+Equality forces $D=0$ and $k_t=M$ for all $t$. With all guards selected,
+the same $M+2$ bound at every mark leaves room for at most $M$ selected
+core pages. When $d=2$, $M$ heavy core pages alone would use $bM>V$.
+\end{proof}
+
+For the converse direction we will use the following exact local rule.
+A choice of at most $M$ live core pages fits the space limit at a mark
+unless it consists of $M$ heavy pages and $d=2$. Indeed, $M-1$ pages
+always fit, and one light page reduces the load of $M$ pages to at most
+$V$. If every mark satisfies this rule, both guards in every group can
+be retained. Forced service is feasible too. No guard need stay beyond its
+group. Immediately before any core request the retained core load
+is at most $U$ by the preceding mark, or zero initially. There is room for
+the current page since $U+b\le C$. This argument also covers an unselected
+page that must be loaded on its second request.
+
+\begin{lemma}\label{lem:prefix}
+In a schedule attaining $B$, at every snapshot each triple has exactly two
+selected positions, and its missing label is nonincreasing in time.
+\end{lemma}
+\begin{proof}
+Let $P_t(r)$ count selected positions in the first $r$ columns at
+snapshot $t$. Immediately after processing the first $r$ columns on the
+way to snapshot $t+1$, the selected live core count is
+\[
+ P_{t+1}(r)+M-P_t(r).
+\]
+The prefix already has its new configuration and the suffix still has its
+old one. A page spanning both snapshots has the same selection in both.
+This cut has the core configuration of the latest mark, even if some
+columns caused no requests. By Lemma~\ref{lem:sat} its count is at most
+$M$. Thus
+\begin{equation}\label{eq:prefix}
+ P_{t+1}(r)\le P_t(r)\qquad(0\le r\le 6n).
+\end{equation}
+At the first and last snapshots all offered positions are selected. For
+$r=3j$ both endpoint counts are $2j$, so $P_t(3j)=2j$ always. Subtracting
+adjacent such equalities gives two selections per triple. Within a triple
+the selected count in its first $i$ positions is $i-\mathbf{1}_{\{x\le i\}}$
+when the missing label is $x$. Inequality~\eqref{eq:prefix} for $i=1,2$
+therefore makes $x$ nonincreasing.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We reduce from \colprob~\cite{GJS}. If the decision budget is met, the
+savings attain $B$ by Lemma~\ref{lem:sat}. Read the first snapshot in each
+test row. At least one of its two light positions is selected, so its test
+passes. Lemma~\ref{lem:prefix} gives the required monotonicity, and
+Lemma~\ref{lem:lock} yields a proper coloring.
+
+For the reverse implication, take a proper coloring $c$. Select all
+offered positions in $F,Z$. In every other row omit exactly $c(v)$ in
+$X_v$ and $4-c(v)$ in $Y_v$. This selects whole core pages since the choices
+are constant within a row. Each missing label runs from $3$ to its chosen
+value and finally to $1$. Thus~\eqref{eq:prefix} holds and the mixed count
+in the proof of Lemma~\ref{lem:prefix} is at most $M$ after each completed
+column. Inside a column the old page ends first, so the count cannot exceed
+the larger count at its two boundaries. The initial starts and final ends
+also respect $M$.
+
+Whenever two light pages are live they come from a single test. At least
+one is selected because that test passes and selections are constant in
+its row. This covers transitions into and out of the row as well as block
+changes within it. The local rule after Lemma~\ref{lem:sat} therefore allows
+all guards to be selected even under forced service. Exactly $M$ core pages
+are selected at each snapshot. The savings are $B$.
+
+Each snapshot offers at most $6n$ columns. Hence the number $P$ of core
+pages is at most $6nS$. There are $2P+S$ marks and
+$2P+8(2P+S)\le(108n+8)S$ requests. For fixed parameters this is
+$O(n(n+m))$. Every page occurs twice, $C=4bn+a+b$,
+and $K$ is at most twice the sum of page costs. All numerical inputs are
+polynomially bounded. A set of selections is a polynomial certificate by
+the cut and service conditions in Section~\ref{sec:trace}. This proves
+strong NP-completeness.
+\end{proof}

@@ -1,0 +1,47 @@
+\documentclass[11pt,reqno,oneside]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,graphicx,booktabs,xcolor}
+\usepackage[letterpaper,textwidth=6.0in,textheight=8.8in,centering,headsep=17pt]{geometry}
+\usepackage{microtype}
+\definecolor{ink}{HTML}{154864}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={Strong NP-completeness of offline caching with any two page sizes}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\saveval}{\operatorname{save}}
+\newcommand{\colprob}{\textsc{3-Colorability}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\poly}{\operatorname{poly}}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\title[Offline caching with two page sizes]{Strong NP-completeness of offline caching\\with any two page sizes}
+\author{The-Anh Vu-Le}
+\subjclass[2020]{Primary 68Q17. Secondary 68P20, 68W40, 90C27}
+\keywords{Offline caching, page replacement, unsplittable flow, graph coloring}
+\graphicspath{{figures/}}
+\date{December 19, 2026}
+\begin{document}
+\begin{abstract}
+Fix any two positive integer sizes $a<b$ and a positive integer miss cost for
+each size. We prove that the offline caching decision problem is strongly
+NP-complete even if every page is requested exactly twice. The result holds
+both when misses require loading and when bypass is allowed. It answers
+Question~1.2 of Folwarczn\'y and Sgall for sizes $1$ and $2$ in both the
+fault and bit models. The reduction encodes a color by the missing position
+in a triple. Two ordered lists of tests force that color to remain unchanged
+during all edge checks. Pairs of auxiliary pages implement the tests while the cache capacity
+stays fixed throughout the trace. We also give a linear-size encoding
+into $3$-CNF for any fixed number of page types, yielding a subexponential
+exact algorithm in the number of requests.
+\end{abstract}
+\maketitle
+
+\input{sections/introduction}
+\input{sections/tests}
+\input{sections/trace}
+\input{sections/threshold}
+\input{sections/consequences}
+\input{sections/encoding}
+\input{references}
+\end{document}

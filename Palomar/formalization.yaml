@@ -1,0 +1,214 @@
+version: "v0.4"
+
+project:
+  name: Offline caching with any two page sizes
+  description: >-
+    A graph has a proper coloring with three colors exactly when the
+    snapshot and column cuts of a two-size cache construction admit
+    the prescribed savings. The result holds for either loading policy
+    and arbitrary positive integer miss prices fixed by size.
+    The proof counts saved blocks, accounts for guard losses and
+    recovers nonincreasing labels from mixed column cuts.
+
+
+    For traces with two requests per page, the formalization characterizes
+    service by interval inequalities, relates bypass to uniform path packing
+    and transfers profit approximations to miss cost. Further results concern
+    total unimodularity, state bounds, signed load trees, weight compression
+    and unique extensions to Boolean gates. The manuscript supplies the
+    serialization of the reduction and the complexity conclusions.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: Apache-2.0
+
+classification:
+  arxiv: [cs.DS, cs.CC]
+  msc2020: ["68Q17", "68P20", "68W40", "90C27"]
+
+sources:
+  - title: Strong NP-completeness of offline caching with any two page sizes
+    type: manuscript
+    authors: [The-Anh Vu-Le]
+    location: docs/paper/main.pdf
+    relationship: formalizes
+    note: >-
+      Sections 2 through 4 supply the graph tests, blocks and cut argument.
+      Sections 5 and 6 supply the interval and circuit results. The statement
+      map in docs/results.md identifies the scope of each formal theorem.
+  - title: "General caching is hard: even with small pages"
+    type: paper
+    authors: [Lukáš Folwarczný, Jiří Sgall]
+    location: https://doi.org/10.1007/s00453-016-0185-0
+    relationship: background
+    note: Question 1.2 asks about sizes 1 and 2 in the bit and fault models.
+  - title: Some simplified NP-complete graph problems
+    type: paper
+    authors: [M. R. Garey, D. S. Johnson, L. Stockmeyer]
+    location: https://doi.org/10.1016/0304-3975(76)90059-1
+    relationship: background
+    note: The paper uses the complexity of graph coloring. Lean starts with the coloring predicate.
+  - title: A constant factor approximation algorithm for unsplittable flow on paths
+    type: paper
+    authors: [Paul Bonsma, Jens Schulz, Andreas Wiese]
+    location: https://arxiv.org/abs/1102.3643
+    relationship: background
+    note: Section 7 asks about the complexity for demands 1 and 2.
+  - title: A PTAS for unsplittable flow on a path
+    type: paper
+    authors: [Fabrizio Grandoni, Tobias Mömke, Andreas Wiese]
+    location: https://doi.org/10.1145/3519935.3519959
+    relationship: background
+    note: The path algorithm is external. The formal result transfers the profit guarantee to bills.
+  - title: Incidence matrices and interval graphs
+    type: paper
+    authors: [D. R. Fulkerson, O. A. Gross]
+    location: https://msp.org/pjm/1965/15-3/pjm-v15-n3-p11-p.pdf
+    relationship: background
+    note: Section 8 concerns the interval matrix property. Lean proves it by determinant induction.
+  - title: An application of simultaneous Diophantine approximation in combinatorial optimization
+    type: paper
+    authors: [András Frank, Éva Tardos]
+    location: https://doi.org/10.1007/BF02579200
+    relationship: background
+    note: Sign-preserving weight reduction motivates the fixed-dimensional statement.
+  - title: The exponential time hypothesis is false
+    type: paper
+    location: https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026
+    relationship: background
+    note: The counting bound is external to the caching proofs.
+
+related_formalizations:
+  - id: https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/SubexponentialSAT.lean
+    relationship: independent
+    note: >-
+      The independent SAT counting statements and their scope were consulted
+      for the literature review. The proof library has no dependency on that project.
+
+status:
+  scope: >-
+    The formal bridge from graph coloring ends at the weighted threshold on
+    indexed snapshots and mixed cuts. It includes block costs, guard service,
+    the equality case and an arithmetic upper bound on the request tally.
+    A separate theorem starts with an ordered permutation of request pairs.
+    Serialization from rows to that permutation, polynomial time, NP membership,
+    NP-hardness and external algorithms are outside the formal statements.
+    The one-size result covers total unimodularity and binary basic solutions.
+    The circuit results take retention events, trees or gates as inputs.
+    They do not construct a complete CNF compiler or prove the counting time.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: Codex CLI 0.178.0
+      tool_setup: >-
+        Lean 4.37.1, Mathlib, Python, pdfLaTeX and the formalize-math-paper
+        workflow v4.8.1 at https://github.com/vltanh/formalize-math-paper.
+        Parallel sessions developed and cross-checked the component proofs.
+      cost:
+        wall_time: "About 23 minutes through the comparison and literature review. Aggregate agent time untracked."
+        spend_usd: "not tracked"
+        hardware: local machine
+      prompting_notes: Integrate the research manuscript, check its proofs and compare with prior work.
+  spend_usd: "not tracked"
+  notes: >-
+    The manuscript and experiment drivers are the source material.
+    The automated checks include compilation, axiom inspection, kernel
+    comparison and numerical replay. See docs/CREDITS.md at the submitted commit.
+
+fidelity:
+  divergences: >-
+    Positions are numbered from zero. The graph is a list of loopless edges
+    with repetitions allowed. The cut representation indexes each column
+    boundary, including repeated configurations, and checks guard groups at
+    those cuts. It concerns attainment of the threshold. The paper marks each
+    core request and each snapshot. The weight compression proof uses recursive
+    coordinate elimination with a larger dimension-dependent polynomial bound
+    than the determinant argument in the paper. The complexity and serialization
+    steps are described in status.scope.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - Automated mathematical review using GPT-6
+  notes: >-
+    Separate checks compared the ordered tests, guard inequalities, prefix
+    counts, interval service and coefficient bounds with the manuscript.
+    The literature review distinguishes exact hardness from approximation.
+
+alignment:
+  namespace: Caching
+  statements:
+    - source: Theorem 1, equivalence on the cut formulation
+      lean: Caching.reduction
+      module: Palomar.Solution
+      status: proved
+      note: The formal claim stops at the cut threshold.
+    - source: Lemma 2, ordered tests
+      lean: Caching.lock
+      module: Palomar.Solution
+      status: proved
+    - source: Section 3, savings of retained blocks
+      lean: Caching.core_credit
+      module: Palomar.Solution
+      status: proved
+    - source: Section 3, guard service
+      lean: Caching.checks_iff_service
+      module: Palomar.Solution
+      status: proved
+    - source: Lemma 3, global bound and equality
+      lean: Caching.saturation
+      module: Palomar.Solution
+      status: proved
+    - source: Lemma 4, monotonicity of the omitted positions
+      lean: Caching.chain
+      module: Palomar.Solution
+      status: proved
+    - source: Theorem 1, request tally inequality
+      lean: Caching.trace_bound
+      module: Palomar.Solution
+      status: proved
+    - source: Section 3, service on paired requests
+      lean: Caching.interval_service
+      module: Palomar.Solution
+      status: proved
+    - source: Section 5, one-size constraint matrix
+      lean: Caching.gap_tu
+      module: Palomar.Solution
+      status: proved
+    - source: Section 5, feasible subset bounds
+      lean: Caching.state_bound
+      module: Palomar.Solution
+      status: proved
+    - source: Corollary 5, decision equivalence
+      lean: Caching.path
+      module: Palomar.Solution
+      status: proved
+    - source: Section 5, conversion of a profit guarantee to a cost guarantee
+      lean: Caching.profit_transfer
+      module: Palomar.Solution
+      status: proved
+    - source: Theorem 6, load and budget comparisons
+      lean: Caching.root_checks
+      module: Palomar.Solution
+      status: proved
+    - source: Theorem 6, summation over tree levels
+      lean: Caching.level_bound
+      module: Palomar.Solution
+      status: proved
+    - source: Theorem 6, bounded sign compression
+      lean: Caching.compress
+      module: Palomar.Solution
+      status: adapted
+      note: The explicit exponent is larger and still constant for fixed dimension.
+    - source: Theorem 6, unique gate extension
+      lean: Caching.gate_unique
+      module: Palomar.Solution
+      status: proved
+
+acknowledgements: Lean and Mathlib provide the proof infrastructure.

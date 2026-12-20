@@ -1,79 +1,92 @@
-# Offline caching with any two page sizes
+# Offline caching with any two page sizes, in Lean 4
 
-[Read the manuscript](two_size_caching.pdf) · [LaTeX source](two_size_caching.tex) · [Verification results](results.csv)
+[![Lean Action CI](https://github.com/vltanh/lean4-two-size-caching/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/vltanh/lean4-two-size-caching/actions/workflows/lean.yml?query=branch%3Amain)
 
-This research draft addresses [Question 1.2 of Folwarczný and Sgall](https://iuuk.mff.cuni.cz/~sgall/ps/hardness_small_pages.pdf). It gives a reduction from graph 3-colorability to exact offline caching for any two fixed positive integer page sizes and any fixed positive integer miss cost per size. Each page occurs exactly twice. The proof covers forced loading and optional bypass, including both the fault and bit models.
+How much harder does offline caching become when pages come in two sizes? With one size, an interval linear program finds the optimum. For **any fixed positive integer sizes $a<b$** and **positive integer miss costs $p,q$** fixed by size, the manuscript proves strong NP-completeness. Capacity is part of the input. Every page is requested exactly twice, and the same construction works with forced loading or bypass.
 
-The proof is by hand and independent of the Python checks. The repository currently contains the manuscript and reproducible experiments. A Lean formalization is outside the scope of this contribution.
+[Manuscript (PDF)](docs/paper/main.pdf) · [Manuscript source](docs/paper/) · [Question 1.2 of Folwarczný and Sgall](https://iuuk.mff.cuni.cz/~sgall/ps/hardness_small_pages.pdf#page=3) · [Result map](docs/results.md)
 
-## Build the paper
+![The selected positions move right as a triple's missing label decreases from 3 to 2 to 1.](docs/figures/states.svg)
 
-Use a normal TeX Live installation with AMS-LaTeX, Latin Modern, geometry, hyperref, microtype, booktabs and graphicx. Run `bash build.sh` or compile `two_size_caching.tex` twice with pdfLaTeX. The included vector diagram `states.pdf` suffices. Its optional generator `diagram.py` uses ReportLab and the system DejaVu fonts.
+*Dark positions represent pages kept between requests. The omitted position represents a color. In a saturated trace the omitted label can only decrease.*
 
-## Reproduce the checks
+## Definitions
 
-Python 3.12.16, SciPy 1.17.0 and NumPy 2.3.5 were used. Run with assertions enabled.
+A hit is free. A miss costs $p$ for size $a$ and $q$ for size $b$. **Forced loading** requires room for the page during service, even if it is evicted immediately. **Bypass** allows the cache to serve a miss without inserting the page. With $W$ the sum of page prices and $A$ the set of pages kept until their second requests, the bill is
+
+$$
+2W-\sum_{z\in A}\operatorname{cost}(z).
+$$
+
+The fault model sets $p=q=1$. The bit model sets $(p,q)=(a,b)$. For sizes $1,2$ the construction uses capacity $8n+3$ on a graph with $n$ vertices. [Definitions](TwoSizeCaching/Defs.lean) · [Trace construction](docs/paper/sections/trace.tex)
+
+## Results
+
+The [Challenge](Palomar/Challenge.lean) states the comparisons in the namespace `Caching`. The [Solution](Palomar/Solution.lean) proves them from the library.
+
+| Declaration | Statement |
+| --- | --- |
+| `reduction` | The weighted savings threshold in the cut formulation is attainable exactly when the input graph is 3-colorable. |
+| `lock` | Nonincreasing omitted labels pass the ordered tests exactly for 3-colorable graphs. |
+| `core_credit`, `checks_iff_service` | Snapshot credits equal retained block prices. Guard constraints coincide with serving the literal guard requests. |
+| `saturation`, `chain` | Equality forces full snapshots and zero guard loss. Mixed cuts then determine nonincreasing omitted labels. |
+| `trace_bound` | The request tally is at most $(108n+8)S$ for $S$ snapshots. |
+| `interval_service`, `path` | On ordered request pairs, service is equivalent to interval inequalities. Bypass gives a uniform-capacity path problem with distinct endpoints. |
+| `gap_tu`, `state_bound` | The one-size matrix is totally unimodular. Feasible live subsets satisfy width and capacity bounds. |
+| `profit_transfer` | A savings approximation gives the same factor for miss cost on traces with one reuse per page. |
+| `root_checks`, `level_bound` | The load and savings trees check feasibility and budget. Quadratic cost in the level index sums to linear cost in the leaves. |
+| `compress`, `gate_unique` | Bounded comparisons admit small integer weights in fixed dimension. A gap assignment determines a unique extension to the gate clauses. |
+
+Lean proves the reduction on the snapshot and column cuts, and separately proves the interval characterization on request traces. The [manuscript](docs/paper/main.pdf) supplies the conversion from rows to the full trace, the complexity classifications, and the construction and running time of the counting algorithm. [Scope by result](docs/results.md)
+
+## Proof outline
+
+Give each vertex a pair of triples. Their omitted labels start at three and finish at one. Opening tests force the sum to be at most four. Closing tests force it to be at least four. Monotonicity fixes both labels during the edge tests, which forbid equal colors at adjacent vertices.
+
+| Stage | Lean |
+| --- | --- |
+| Encode and recover a coloring | [Lock](TwoSizeCaching/Lock.lean), [Reduction](TwoSizeCaching/Reduction.lean) |
+| Count credits and bound guard losses | [Blocks](TwoSizeCaching/Blocks.lean), [Guards](TwoSizeCaching/Guards.lean), [Accounting](TwoSizeCaching/Accounting.lean) |
+| Follow a left-to-right replacement | [Prefix](TwoSizeCaching/Prefix.lean), [Chain](TwoSizeCaching/Chain.lean), [Transitions](TwoSizeCaching/Transitions.lean) |
+| Relate requests to cuts, paths and costs | [Group](TwoSizeCaching/Group.lean), [Path](TwoSizeCaching/Path.lean), [Approximation](TwoSizeCaching/Approximation.lean) |
+| Bound states and analyze the one-size program | [Width](TwoSizeCaching/Width.lean), [Integrality](TwoSizeCaching/Integrality.lean) |
+| Check signed changes and gate assignments | [Circuit](TwoSizeCaching/Circuit.lean), [Compression](TwoSizeCaching/Compression.lean) |
+
+## Prior work
+
+[Chrobak et al.](https://doi.org/10.1007/s00453-011-9502-9) proved strong NP-completeness for variable page sizes. [Folwarczný and Sgall](https://doi.org/10.1007/s00453-016-0185-0) restricted sizes to $1,2,3$ and asked about $1,2$. The path corollary answers the corresponding [question of Bonsma, Schulz and Wiese](https://arxiv.org/pdf/1102.3643#page=34) about demands $1,2$. [Literature and formal precedents](docs/prior-work.md)
+
+## Verification
+
+Lean and Mathlib are pinned to `v4.37.1`. Run from the repository root with an active Python environment. [Verification guide](docs/verification.md) · [Experiment results](scripts/results.csv)
 
 ```sh
-python3 -m pip install -r requirements.txt
-python3 check_solver.py
-python3 check_encoding.py
-OPENBLAS_NUM_THREADS=1 python3 verify.py > reproduced.csv
-diff -u results.csv reproduced.csv
+lake exe cache get
+lake build
+python3 -m pip install -r scripts/requirements.txt
+bash scripts/check.sh
+lake env lean scripts/Audit.lean
+python3 scripts/check_sync.py
+lake env lake comparator --config=Palomar/comparator.json
 ```
 
-The solver checks a decision threshold. A HiGHS timeout raises an exception. On slower machines the per-solve limit can be raised in solver.py. A reported infeasibility is numerical evidence. The proof in the paper applies independently.
+[Comparator configuration](Palomar/comparator.json) · [Palomar metadata](Palomar/formalization.yaml)
 
-- `reduction.py` builds sizes, costs, the full request trace, capacity, budget and optional verification hints. It takes no coloring as input. The function `witness` converts a coloring to a set of pages kept between requests. The function `replay` checks loads, hits, total cost and peak usage.
-- `solver.py` reconstructs all live intervals from the requests. The binary variable for a page indicates that the page stays through its second request. The model enforces size limits after starts, and under forced service also enforces room for the request in addition to all strictly spanning retained intervals. Every feasible solver output is replayed against the literal trace.
-- `verify.py` checks 19 graph and parameter combinations, each under both policies. It uses exhaustive coloring as an independent answer for the graph. It checks both feasible and infeasible traces, and replays the coloring-based witnesses separately. The graph W6 is the five-cycle with a universal hub. W6-e deletes one spoke. The file `results.csv` contains all 38 policy decisions. The 19 instances include 6 negative instances and 13 positive instances.
-- `check_solver.py` also compares the generic solver without hints to exhaustive dynamic programming over physical cache states on 100 short traces. For each policy it tests the exact minimum cost and the next smaller integer. All 400 decisions agreed, including 37 traces for which the two policies have different optimum costs.
+## Layout
 
-## Calling the construction
-
-```python
-from itertools import combinations
-from reduction import reduce_graph
-from solver import decide
-edges = list(combinations(range(4), 2))
-d = reduce_graph(4, edges, a=1, b=2, p=1, q=1)
-print(len(d.requests), d.capacity, d.budget)   # 37992 35 19676
-print(decide(d, forced=True))                 # False
+```text
+TwoSizeCaching/  cut reduction, service rules, path packing and circuit proofs
+Palomar/         Challenge, Solution, Comparator configuration and metadata
+docs/            manuscript, figures, result map, prior work and verification guide
+scripts/         axiom audit, synchronization checks, trace solver and SAT encoder
 ```
 
-Vertex and page identifiers are zero-based. `a,b` are fixed positive integer sizes in increasing order. `p,q` are the fixed miss costs in the same order. The fault model sets both costs to one. The bit model sets the costs equal to the sizes. The construction uses lcm(p,q) snapshots per row, so large coprime costs can make the literal trace large. The polynomial bound in the paper treats the two costs as constants.
+[Library entry point](TwoSizeCaching.lean) · [Repository guide](docs/layout.md)
 
-## What the optional cut hints do
+## Credits
 
-For each of several families of cuts, the verifier sweeps the raw trace and records the live pages at each proposed cut. The first two families use cuts at the two guard groups of each snapshot. Other families shift the observation to a boundary between whole triples in each transition. Hints specify only cut indices. They supply no colors, graph edges, selected pages, or asserted right-hand sides.
+The-Anh Vu-Le maintains the repository. [Credits](docs/CREDITS.md)
 
-For one such family let r(i) be the number of its cuts spanned by page i. The verifier checks r(i) <= cost(i). Let h(t) be the number of smallest live pages one can simultaneously fit at cut t. For binary page selection x, the total savings are
+## License
 
-    sum_t sum_{i live at t} x(i) + sum_i (cost(i)-r(i)) x(i)
-    <= sum_t h(t) + sum_i (cost(i)-r(i)).
-
-The verifier checks that the right side equals the decision target. Thus every solution attaining the target must attain every local bound and must select each page with positive remainder. Each family is checked independently with integer arithmetic. The resulting constraints reduce the MILP size before the numerical decision. Setting use_bounds=False ignores the hints. The first two instances of verify.py do so.
-
-## Linear-size SAT encoding
-
-Theorem 6 allows more than two requests per page. Run the following example to write the generated clauses in DIMACS format.
-
-```python
-from encode import encode
-cnf, gaps = encode(requests=[0,1,1,0], sizes=[2,1], costs=[2,1],
-                   capacity=2, budget=4, forced=False)
-with open('cache.cnf','w') as out:
-    for line in cnf.dimacs():
-        print(line,file=out)
-print(gaps)
-```
-
-Variable 1 is a constant constrained to true. Gap j has variable j+2, with j starting at zero. Each other variable is the output of a gate and is uniquely determined by the gap variables. In the example the best cost is 4 under bypass and 5 under forced service.
-
-The file `encode.py` uses ordinary binary counters. For bounded sizes and costs its number of variables and clauses is linear in the trace length. Large numerical coefficients can increase that implementation's gate count. The fixed-dimensional compression for arbitrary binary values in Theorem 6 is proved separately in the manuscript. The code generates 3-CNF, leaving the general-purpose counting algorithm to the cited work.
-
-The file `check_encoding.py` tests 60 traces, including repeated requests. It enumerates all choices of retained gaps under both policies at three budgets, evaluates the encoded gates and checks all clauses against literal replay. All 3,666 comparisons agreed. This check uses only the standard library.
-
-## Scope
-
-The input capacity can grow. The theorem concerns exact offline optimization. It makes no assumption about trace distributions and no claim of a constant approximation gap. Theorem 6 uses the 2026 sparse counting algorithm described in the references. No hardness result in the paper depends on an exponential running-time conjecture.
+[Apache-2.0](LICENSE).

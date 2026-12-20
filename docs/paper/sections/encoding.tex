@@ -1,0 +1,124 @@
+\section{A linear encoding and a subexponential algorithm}
+
+This section allows arbitrarily many requests per page. A \emph{retention set}
+specifies which gaps between consecutive requests to the same page
+are served by keeping that page. Counting these sets distinguishes hit
+patterns without counting different eviction times for the same pattern.
+
+\begin{theorem}\label{thm:upper}
+Fix the number of page types, each specifying a positive integer size and
+a positive integer miss cost. The numerical values may be part of the
+input. For either policy a trace of $N$ requests and a budget admit a
+polynomial-time encoding by a $3$-CNF with $O(N)$ variables and clauses.
+Its satisfying assignments are in bijection with feasible retention sets
+meeting the budget. Using the sparse counting result of~\cite{OAI,Exp},
+one can compute the optimum and count optimal retention sets in time
+\[
+ 2^{O\left(N(\log\log N)^2/\sqrt{\log N}\right)}
+ \poly(\text{input length}).
+\]
+\end{theorem}
+
+\begin{proof}
+Use one Boolean variable per gap. At a request to a page of size $s$ let
+$x^-$ and $x^+$ be its incoming and outgoing gap variables, with an
+absent variable treated as zero. In trace order concatenate the signed
+changes in cache load given by
+\[
+ \begin{array}{ll}
+ \text{optional}& -s x^-,\quad s x^+,\\
+ \text{forced}& -s x^-,\quad s,\quad -s,\quad s x^+ .
+ \end{array}
+\]
+Removing the incoming gap leaves only strictly spanning pages. The two
+extra changes under forced service count the current page once during
+service, even on a hit. Hence the maximum prefix sum is at most $C$ exactly
+when the chosen gaps are feasible. Savings are the sum of the selected
+gap costs. They must reach the cost of missing every request minus the
+budget.
+
+First suppose sizes and costs are bounded constants. At a node of a
+balanced binary tree store the sum $s$ of its sublist and the maximum
+prefix sum $u$ including the empty prefix. Combine the children by
+\[
+ (s_1,u_1),(s_2,u_2)\ \longmapsto\
+ \big(s_1+s_2,\ \max\{u_1,s_1+u_2\}\big).
+\]
+Pad with zeros to a power of two. A node covering $h$ changes needs
+$O(\log(2h))$ bits and that many bounded fan-in gates for addition,
+comparison and selection. Use a second tree to sum savings. At the roots
+compare against the thresholds, deciding comparisons outside the possible
+range in preprocessing. Summing over levels gives $O(N)$ gates since
+$\sum_{j\ge0}(j+1)/2^j$ converges.
+
+For arbitrary binary coefficients and a fixed number $d$ of types, store
+the sums as signed $d$-vectors of type counts. For each peak store a
+vector attaining it, breaking ties to the left. Use vector addition and
+compare peak candidates by scalar products with the size vector. At a node
+covering $h$ changes, differences between candidate vectors have entries
+of magnitude at most $2h$.
+
+Here is the fixed-dimensional weight compression we need (see also Frank
+and Tardos~\cite{FT}). For an integer vector $w$ in fixed dimension $k$,
+preserve the signs of $w\cdot z$ for all integer $z$ with
+$\|z\|_\infty\le 2h$. On an unknown vector $y$ impose $y\cdot z=0$
+for zero signs and $y\cdot z\ge1$ for positive signs, reversing $z$ for
+negative signs. The original $w$ is feasible. Tests on coordinate vectors
+constrain each coordinate to a half-line or to zero. Thus the polyhedron
+contains no line and has a vertex. Enumerating $k$ independent tight
+constraints and checking feasibility finds a vertex in polynomial time
+in $h$ and the input length for fixed $k$. By Cramer's rule, multiplying
+by the absolute determinant of the tight system gives integer coordinates
+of magnitude $O_k((2h)^k)$ preserving every required sign.
+
+Compress the weights separately at each tree level. For the root comparisons
+include the threshold as an extra coefficient with multiplier $-1$.
+This works for both load and savings. Hardwire the compressed coefficients
+into the circuit. Ordinary multiplication and addition use
+$O_d(\log^2(2h))$ gates per node. The total remains linear since
+$\sum_{j\ge0}(j+1)^2/2^j$ converges.
+
+Use one variable for each gate of fan-in at most two and enforce its full
+truth table with clauses of width at most three. Require both output
+comparisons to hold. Each gap assignment has exactly one extension to
+the gate equations. The counting bound of~\cite[Proposition~6.4]{OAI} therefore
+counts feasible sets at a given budget. Binary search for the smallest
+feasible budget takes polynomially many calls. Counting at that budget
+gives the number of optimal sets. A witness can also be recovered by
+fixing gap variables one at a time while preserving feasibility.
+\end{proof}
+
+\subsection*{A sharper counting bound}
+Theorem~1.1 of~\cite{OAI} gives time $2^{O(v/\sqrt{\log v})}$
+up to polynomial factors for formulas on $v$ variables with a bounded
+clause-to-variable ratio. Each gate contributes one variable and at most
+four clauses. Output tests add a constant number of unit clauses.
+Fixing gap bits for witness recovery contributes at most one clause per
+bit. Thus the sharper bound applies with $v=O(N)$, giving
+$2^{O(N/\sqrt{\log N})}\poly(\text{input length})$ for these tasks.
+
+\subsection*{Scope of the Lean proofs}
+By \texttt{Caching.reduction}, a graph is 3-colorable exactly when the
+savings threshold is attainable on snapshots and mixed column cuts.
+The theorem \texttt{Caching.interval\_service} starts with ordered
+pairs of requests and characterizes service on the resulting trace.
+Section~\ref{sec:trace} supplies the construction connecting these
+representations. For the encoding, Lean verifies the load and budget
+tests, the sum over levels, sign preservation and uniqueness of gate
+assignments. The circuit construction and the running time bounds are
+arguments in the manuscript.
+
+\subsection*{Implementation checks}
+The solver builds the traces and checks the cut and service constraints
+of Section~\ref{sec:trace} with a binary variable per page. On each
+benchmark both policies agree with exhaustive graph coloring. For sizes
+$1,2$ and unit costs, $K_4$ gives 37,992 requests at capacity 35 and an
+unattainable budget of 19,676. Deleting one edge gives 35,352 requests
+and an attainable budget of 18,308 at the same capacity.
+
+For larger traces the solver bounds savings by counting how many pages
+fit at designated cuts. Each page contributes at most its cost in unit
+credits to a given bound. If the bound equals the target, every term must
+be tight. The solver replays feasible solutions request by request. On
+short traces with repeated requests, a separate test compares the clauses
+of the bounded-coefficient encoding with direct service.

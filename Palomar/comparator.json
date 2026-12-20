@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "Caching.reduction",
+    "Caching.lock",
+    "Caching.core_credit",
+    "Caching.checks_iff_service",
+    "Caching.saturation",
+    "Caching.chain",
+    "Caching.trace_bound",
+    "Caching.interval_service",
+    "Caching.gap_tu",
+    "Caching.state_bound",
+    "Caching.path",
+    "Caching.profit_transfer",
+    "Caching.root_checks",
+    "Caching.level_bound",
+    "Caching.compress",
+    "Caching.gate_unique"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

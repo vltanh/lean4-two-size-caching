@@ -1,0 +1,56 @@
+\section{Encoding a coloring by ordered tests}\label{sec:tests}
+
+Let $G$ be a simple graph with $n\ge 1$ vertices and $m$ edges. Assign
+two triples $X_v,Y_v$ to each vertex $v$. Arrange these $2n$ triples in
+any fixed order and concatenate them, obtaining $6n$ columns. Positions
+within each triple are labeled $1,2,3$ from left to right. A state selects
+two positions per triple. The \emph{value} of a triple is its missing label.
+Write $x_v,y_v$ for the two values at $v$.
+
+\begin{center}
+\includegraphics[width=.89\linewidth]{states.pdf}\par
+\small Dark positions are selected. Moving selections to the right decreases the missing label.
+\end{center}
+
+A test $(A,i;B,j)$ on distinct triples forbids the simultaneous values
+$A=i$ and $B=j$. Thus at least one of the columns $(A,i),(B,j)$ must
+be selected. The list below is read from top to bottom. Within each phase
+process the indicated vertices or edges in any fixed order, keeping each
+group of three tests in the displayed order.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Phase & Pair of triples & Forbidden pairs in order\\
+\midrule
+Opening, for each $v$ & $(X_v,Y_v)$ & $(3,3),\ (3,2),\ (2,3)$\\
+Edges, for each $uv$ & $(X_u,X_v)$ & $(1,1),\ (2,2),\ (3,3)$\\
+Closing, for each $v$ & $(X_v,Y_v)$ & $(2,1),\ (1,2),\ (1,1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{lem:lock}
+There is a sequence of states passing all the tests, with every value
+nonincreasing in time, if and only if $G$ is 3-colorable.
+\end{lemma}
+\begin{proof}
+For a proper coloring $c$ use $x_v=c(v)$ and $y_v=4-c(v)$ throughout.
+These values have sum four and no edge is monochromatic.
+
+Conversely, after the opening tests for $v$ we have $x_v+y_v\le 4$.
+Indeed, the pair $(3,3)$ cannot recur after the first test. If $(3,2)$
+occurred after the second test, the pair at that test would have been
+$(3,2)$ or $(3,3)$, both impossible. The same argument excludes $(2,3)$
+after the third test. These are all pairs with sum exceeding four.
+
+Before the closing tests for $v$ we have $x_v+y_v\ge 4$. A pair $(1,1)$
+would persist until the last test. Starting from $(2,1)$, the only way to
+pass its test is to reach $(1,1)$, which would fail the last test. Starting
+from $(1,2)$ leads to the same contradiction at its own test or at the last
+one. This treats all pairs with sum below four.
+
+Consequently, from the end of the opening phase until the start of the
+closing phase each sum is exactly four. Both summands are nonincreasing,
+so neither can change. Each edge is tested against all three equal pairs
+with the same values throughout. The $x_v$ therefore give a proper coloring.
+\end{proof}

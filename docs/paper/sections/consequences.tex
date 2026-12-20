@@ -1,0 +1,70 @@
+\section{Consequences and scope}\label{sec:scope}
+
+\subsection*{One size}
+With a single size $a$ put $h=\lfloor C/a\rfloor$. For optional service,
+selecting reuse intervals gives a binary program with capacity $h$ at
+each cut. For forced service add a bound $h-1$ for intervals strictly
+spanning each request. In chronological order, interleaving cuts and
+requests, each variable occurs in consecutive rows. The consecutive-ones
+property makes the matrix totally unimodular~\cite[Section~8]{FG}.
+Appending signed unit rows for the variable bounds preserves
+total unimodularity. The linear relaxation thus has an integral optimum.
+The same argument works with more occurrences by using one variable per
+gap between consecutive requests to each page. This establishes the
+one-size versus two-size boundary for exact optimization.
+
+\subsection*{Uniform paths}
+Bonsma, Schulz and Wiese~\cite[Section~7]{BSW} ask whether the
+restriction to demands $1,2$ admits a polynomial algorithm. The
+following reduction applies even when every task has unit profit.
+
+\begin{corollary}\label{cor:ufp}
+On a path of uniform edge capacity, choosing a subset of tasks with total
+profit at least a threshold is strongly NP-complete for any two fixed demands
+$a<b$ and corresponding fixed positive integer profits $p,q$. All task
+endpoints may be pairwise distinct.
+\end{corollary}
+\begin{proof}
+Use a path vertex per request and an edge per intervening cut. Give each
+page one task between its two requests with demand its size and profit its
+cost. The capacity constraints are precisely the optional-policy cut
+constraints. Use threshold $B$ from~\eqref{eq:target}. Endpoints are
+distinct because each request serves a single page. A list of chosen
+tasks certifies feasibility by summing demands on each edge and
+checking total profit.
+\end{proof}
+
+\subsection*{Approximation when every page occurs twice}
+Grandoni, M\"omke and Wiese~\cite{GMW} give a polynomial-time
+approximation scheme for profit maximization on paths with arbitrary
+edge capacities. Under bypass use the path of Corollary~\ref{cor:ufp}.
+For forced loading, interleave the cut edges of capacity $C$ with
+service edges of capacity $C-s_t$, where $s_t$ is the size of the page
+requested at time $t$. A task crosses exactly the service edges strictly
+between its requests. Discard tasks that exceed any capacity on their
+path. Edges of zero capacity then separate independent instances.
+
+Let $P^*$ denote optimal savings and $P$ the savings returned by the
+scheme. For $P^*\le(1+\epsilon)P$ we have
+\[
+  2W-P\le 2W-P^*+\epsilon P\le (1+\epsilon)(2W-P^*),
+\]
+since $P\le W\le 2W-P^*$. Thus both policies admit a polynomial-time
+approximation scheme on these traces. The argument uses the unavoidable
+first miss on every page. With unrestricted reuse, a single page requested
+$N$ times can save $N-1$ times its miss cost.
+The worst-case hardness in Theorem~\ref{thm:main} gives no typical-case
+lower bound for production traces.
+
+\subsection*{A direct algorithm}
+For traces with two requests per page, let $w$ be the maximum number of
+live pages at a cut. Sweep the trace, retaining the best savings for each
+selected subset of live pages. At a first request branch on selection and
+check the service rule. At a second request collect the saving if selected
+and remove the page from the state. Identical subsets have identical
+future options. This takes $2^w\poly(N)$ time on $N$ requests for fixed
+sizes and costs. For fixed capacity one can enumerate only subsets of
+size at most $\lfloor C/a\rfloor$, giving polynomial time.
+For the path problem, the algorithm of Ganian, Rocton and
+Unterberger~\cite[Theorem~1]{GRU} also gives polynomial time at fixed
+capacity, since paths have bounded degree and treewidth.

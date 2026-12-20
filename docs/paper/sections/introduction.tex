@@ -1,0 +1,43 @@
+\section{The problem and the result}
+
+An initially empty cache has integer capacity $C$. Each page has an integral
+size at most $C$. A hit costs zero. On a miss the service pays the page's
+cost and, under the \emph{forced} policy, must fit the whole page into the
+cache, possibly evicting other pages. Evictions are free and can be immediate.
+The \emph{optional} policy also allows bypass, paying the miss cost without
+inserting the page. The trace is known in advance. The question is whether
+the total cost can be at most a given integer $K$.
+
+\begin{theorem}\label{thm:main}
+Fix integers $1\le a<b$ and $p,q\ge 1$. Pages of size $a$ cost $p$ per
+miss and pages of size $b$ cost $q$. For each policy the decision problem
+is strongly NP-complete, even on traces in which every page occurs exactly
+twice. Capacity is part of the input.
+\end{theorem}
+
+The \emph{fault model} takes $p=q=1$ and the \emph{bit model} takes
+$(p,q)=(a,b)$. The same result applies to fixed positive rational costs
+by clearing denominators. In particular, the ratio $b/a$ can be arbitrarily
+close to one. The construction even makes $b/C$ tend to zero.
+
+\subsection*{Prior work}
+For unit pages and unit miss cost, B\'el\'ady's rule~\cite{Belady}
+evicts the resident needed farthest in the future on a forced miss
+when the cache is full.
+With unequal costs but equal sizes, reuse intervals still give an
+integral linear program. Mandarapu and Kunkunuru~\cite{MK} use this
+formulation to minimize retrieval charges. Section~\ref{sec:scope}
+gives the capacity rows for each policy.
+
+The offline optimum serves as a benchmark for caches of variable-size
+objects, for example in the analysis of CDN and storage traces by Berger,
+Beckmann and Harchol-Balter~\cite{BBH}. Chrobak et al.~\cite{CWMX}
+proved strong hardness in both cost models. Bonsma, Schulz and
+Wiese~\cite{BSW} obtained hardness for unsplittable flow on a uniform
+path with demands $1,2,3$ and general profits. Folwarczn\'y and
+Sgall~\cite{FS} proved strong hardness for sizes $1,2,3$ in both cost
+models and asked whether two sizes $1,2$ suffice. Their use of ordered
+requests and counting savings over blocks motivates our construction.
+The same trace here works under either policy and has only one
+reuse interval per page. Equality in the savings bound enforces monotonicity, and
+a pair of small pages tests two prescribed omissions.

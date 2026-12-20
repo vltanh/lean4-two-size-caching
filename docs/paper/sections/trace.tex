@@ -1,0 +1,85 @@
+\section{Building the trace}\label{sec:trace}
+
+\subsection*{Savings and intervals}
+Every page $z$ in the construction occurs twice. A page is \emph{live}
+at cuts between its first and second requests, regardless of the cache
+contents. Call it \emph{selected} if its second request hits. Such a page
+must stay resident throughout its live interval. Put $W=\sum_z\cost(z)$,
+counting each page once. The total savings against missing every request is
+\begin{equation}\label{eq:save}
+\saveval=2W-\text{total cost}=\sum_{z\text{ selected}}\cost(z).
+\end{equation}
+Under bypass a set of selections is feasible precisely when the selected
+live sizes at each cut sum to at most $C$. Under forced loading one must
+also fit the current request together with all selected pages whose
+intervals strictly span that request. These conditions suffice by keeping
+only selected pages between their two requests and evicting all other pages
+immediately after service. In particular, at a selected page's second
+request the current page is counted just once.
+
+\subsection*{Rows and snapshots}
+Write $M=4n$ for the desired number of selected positions. Call size $a$
+light and size $b$ heavy. There are $T=6n+3m$ tests. Use the $R=2T+3$ rows
+\[
+ F,\ H,\ \tau_1,\ H,\ \tau_2,\ H,\ \ldots,\ \tau_T,\ H,\ Z,
+\]
+where each occurrence of $H$ is a separate neutral row. The rows describe
+the available columns and their sizes.
+\begin{itemize}
+\item $F$ offers positions $1,2$ in each triple and $Z$ offers positions
+$2,3$. All offered columns in these rows are heavy.
+\item A neutral row offers every column, all heavy.
+\item A test row offers every column. Exactly the two columns named by
+the test are light. The remaining columns are heavy.
+\end{itemize}
+
+Each row contains $L=\operatorname{lcm}(p,q)$ consecutive observation
+points called \emph{snapshots}. The total number is $S=RL$. In each
+offered column of a row partition its $L$ snapshots into consecutive blocks
+of length $p$ for a light column or $q$ for a heavy one. Use a fresh
+\emph{core page} of that size for each block. Thus each core page is live
+at exactly as many snapshots as its cost. A page never continues across a
+row boundary. Unit costs give one snapshot per row.
+
+\subsection*{Order of requests}
+Start a core page by its first request and end it by its second. Before the
+first snapshot start all its pages, and after the last snapshot end the
+remaining pages. Between consecutive snapshots process columns from left
+to right. In an unchanged column do nothing. In a changed column end the
+old page, if present, then start the new one, if present. At most one core
+page per column is live. At most two live core pages are light, and if two
+are present they belong to the same test. This follows from the neutral
+rows separating tests and the end-before-start order.
+
+\subsection*{Implementing a space limit}
+Place a mark immediately after \emph{each} core request and a distinct mark
+at \emph{each} snapshot. Marks with the same core configuration are kept
+separate. In particular, snapshots with no intervening core request still
+get their own marks. Set
+\[
+ U=bM,\qquad V=b(M-1)+a,\qquad C=bM+a+b.
+\]
+At a mark let $d$ count all live light core pages, including unselected
+ones. Replace the mark by two consecutive groups of four requests each.
+Each group uses two fresh \emph{guard pages} $g,h$ and requests them in
+the order $g,h,g,h$. Their costs follow their sizes as usual.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Live light core pages & Sizes of $(g,h)$ & Space left when both reside\\
+\midrule
+$d=0$ or $1$ & $(a,b)$ & $C-a-b=U$\\
+$d=2$ & $(b,b)$ & $C-2b=V$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All guard identifiers are distinct across groups. This completes the
+trace. The physical cache has the same capacity $C$ at all requests.
+Let $G_0$ be the sum of the costs of all guard pages, each counted once.
+Set the target savings and decision budget to
+\begin{equation}\label{eq:target}
+ B=G_0+MS,\qquad K=2W-B.
+\end{equation}
+The available core pages at every snapshot number at least $M$, so
+$B\le W$ by the block lengths. For sizes $1,2$ the capacity is $8n+3$,
+and the two space limits are $8n$ and $8n-1$.
