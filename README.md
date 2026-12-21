@@ -4,6 +4,8 @@
 
 How much harder does offline caching become when pages come in two sizes? With one size, an interval linear program finds the optimum. For **any fixed positive integer sizes $a<b$** and **positive integer miss costs $p,q$** fixed by size, the manuscript proves strong NP-completeness. Capacity is part of the input. Every page is requested exactly twice, and the same construction works with forced loading or bypass.
 
+For **arbitrary request traces** with a fixed number of page types, [`Caching.encoding`](TwoSizeCaching/Encoding.lean) gives a linear-size 3-CNF for either policy. Each satisfying assignment specifies exactly which gaps between consecutive requests to a page are retained. Every feasible retention set within budget has exactly one satisfying assignment, even when sizes and prices are part of the input.
+
 [Manuscript (PDF)](docs/paper/main.pdf) · [Manuscript source](docs/paper/) · [Question 1.2 of Folwarczný and Sgall](https://iuuk.mff.cuni.cz/~sgall/ps/hardness_small_pages.pdf#page=3) · [Result map](docs/results.md)
 
 ![The selected positions move right as a triple's missing label decreases from 3 to 2 to 1.](docs/figures/states.svg)
@@ -38,8 +40,9 @@ The [Challenge](Palomar/Challenge.lean) states the comparisons in the namespace 
 | `profit_transfer` | A savings approximation gives the same factor for miss cost on traces with one reuse per page. |
 | `root_checks`, `level_bound` | The load and savings trees check feasibility and budget. Quadratic cost in the level index sums to linear cost in the leaves. |
 | `compress`, `gate_unique` | Bounded comparisons admit small integer weights in fixed dimension. A gap assignment determines a unique extension to the gate clauses. |
+| `encoding` | For $N$ requests and $d$ types, the formula has at most $K_d\max(N,1)$ variables and at most that many clauses. Projecting away auxiliary bits gives the bijection. |
 
-Lean proves the reduction on the snapshot and column cuts, and separately proves the interval characterization on request traces. The [manuscript](docs/paper/main.pdf) supplies the conversion from rows to the full trace, the complexity classifications, and the construction and running time of the counting algorithm. [Scope by result](docs/results.md)
+Lean proves the reduction on the snapshot and column cuts and the interval characterization on request traces. The [manuscript](docs/paper/main.pdf) supplies the conversion from rows to the full trace, the complexity classifications and the running time analysis for constructing the formula and counting its models. [Scope by result](docs/results.md)
 
 ## Proof outline
 
@@ -52,7 +55,9 @@ Give each vertex a pair of triples. Their omitted labels start at three and fini
 | Follow a left-to-right replacement | [Prefix](TwoSizeCaching/Prefix.lean), [Chain](TwoSizeCaching/Chain.lean), [Transitions](TwoSizeCaching/Transitions.lean) |
 | Relate requests to cuts, paths and costs | [Group](TwoSizeCaching/Group.lean), [Path](TwoSizeCaching/Path.lean), [Approximation](TwoSizeCaching/Approximation.lean) |
 | Bound states and analyze the one-size program | [Width](TwoSizeCaching/Width.lean), [Integrality](TwoSizeCaching/Integrality.lean) |
-| Check signed changes and gate assignments | [Circuit](TwoSizeCaching/Circuit.lean), [Compression](TwoSizeCaching/Compression.lean) |
+| Route gap bits and check signed changes | [GapSteps](TwoSizeCaching/GapSteps.lean), [Circuit](TwoSizeCaching/Circuit.lean) |
+| Build the weighted trees | [Compression](TwoSizeCaching/Compression.lean), [Comparison](TwoSizeCaching/Comparison.lean), [Aggregation](TwoSizeCaching/Aggregation.lean) |
+| Form clauses and project satisfying assignments | [Clauses](TwoSizeCaching/Clauses.lean), [Encoding](TwoSizeCaching/Encoding.lean) |
 
 ## Prior work
 

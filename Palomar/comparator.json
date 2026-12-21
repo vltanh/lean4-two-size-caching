@@ -17,7 +17,8 @@
     "Caching.root_checks",
     "Caching.level_bound",
     "Caching.compress",
-    "Caching.gate_unique"
+    "Caching.gate_unique",
+    "Caching.encoding"
   ],
   "definition_names": [],
   "permitted_axioms": [

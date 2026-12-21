@@ -121,24 +121,34 @@ theorem root_checks (forced : Bool) (cap budget : ℤ) (trace : List (Request ×
     split <;> simp
   exact and_congr_right fun _ => by omega
 
+namespace Net
+
+/-- Sum of the quadratic gate allowances over the nodes of a full tree. -/
+def levels (j : ℕ) : ℕ := ∑ i ∈ Finset.range (j + 1), 2 ^ (j - i) * (i + 1) ^ 2
+
+lemma levels_succ (j : ℕ) :
+    levels (j + 1) = levels j + levels j + (j + 1 + 1) ^ 2 := by
+  unfold levels
+  rw [Finset.sum_range_succ, Nat.sub_self, pow_zero, one_mul, ← Finset.sum_add_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i hi
+  have := Finset.mem_range.mp hi
+  rw [show j + 1 - i = j - i + 1 by omega, pow_succ, mul_two, add_mul]
+
+end Net
+
 /-- **Theorem 6** (`thm:upper`), gate budget. For a full balanced tree of
 height `h`, a quadratic cost in the level index sums to a linear cost in the leaves. -/
 theorem level_bound (h : ℕ) :
     (∑ j ∈ Finset.range (h + 1), 2 ^ (h - j) * (j + 1) ^ 2) ≤ 12 * 2 ^ h := by
-  suffices (∑ j ∈ Finset.range (h + 1), 2 ^ (h - j) * (j + 1) ^ 2) +
-      (h ^ 2 + 6 * h + 11) = 12 * 2 ^ h by omega
+  suffices Net.levels h + (h ^ 2 + 6 * h + 11) = 12 * 2 ^ h by
+    change Net.levels h ≤ _
+    omega
   induction h with
   | zero => decide
   | succ h ih =>
-    have twice : (∑ j ∈ Finset.range (h + 1), 2 ^ (h + 1 - j) * (j + 1) ^ 2) =
-        (∑ j ∈ Finset.range (h + 1), 2 ^ (h - j) * (j + 1) ^ 2) +
-        (∑ j ∈ Finset.range (h + 1), 2 ^ (h - j) * (j + 1) ^ 2) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl ?_
-      intro j hj
-      have := Finset.mem_range.mp hj
-      rw [show h + 1 - j = h - j + 1 by omega, Nat.pow_succ, Nat.mul_two, Nat.add_mul]
-    rw [Finset.sum_range_succ, twice, Nat.sub_self, Nat.pow_zero, Nat.one_mul, Nat.pow_succ 2 h]
+    rw [Net.levels_succ, Nat.pow_succ 2 h]
     simp only [Nat.pow_two, Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one] at ih ⊢
     omega
 

@@ -13,10 +13,13 @@ project:
 
     For traces with two requests per page, the formalization characterizes
     service by interval inequalities, relates bypass to uniform path packing
-    and transfers profit approximations to miss cost. Further results concern
-    total unimodularity, state bounds, signed load trees, weight compression
-    and unique extensions to Boolean gates. The manuscript supplies the
-    serialization of the reduction and the complexity conclusions.
+    and transfers profit approximations to miss cost. For arbitrary request
+    traces with a fixed number of page types, it constructs a linear-size
+    3-CNF for either loading policy. Projection to gap variables gives a
+    bijection between satisfying assignments and feasible retention sets
+    within budget.
+    The manuscript supplies the serialization of the reduction and the
+    complexity conclusions.
   authors: [The-Anh Vu-Le]
   responsible_maintainers:
     - name: The-Anh Vu-Le
@@ -95,8 +98,12 @@ status:
     Serialization from rows to that permutation, polynomial time, NP membership,
     NP-hardness and external algorithms are outside the formal statements.
     The one-size result covers total unimodularity and binary basic solutions.
-    The circuit results take retention events, trees or gates as inputs.
-    They do not construct a complete CNF compiler or prove the counting time.
+    The encoding theorem takes the request sequence, type data, policy,
+    capacity and integer budget as inputs. It proves existence of explicit
+    clauses of width at most three and bounds both variables and clauses
+    linearly in trace length, uniformly in the binary coefficients.
+    Construction time, counting time and the Python implementation lie
+    outside the formal statements.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -111,7 +118,7 @@ automation:
         workflow v4.8.1 at https://github.com/vltanh/formalize-math-paper.
         Parallel sessions developed and cross-checked the component proofs.
       cost:
-        wall_time: "About 23 minutes through the comparison and literature review. Aggregate agent time untracked."
+        wall_time: "About 23 minutes for integration and literature review and 12 minutes for the encoding proof and checks. Aggregate agent time untracked."
         spend_usd: "not tracked"
         hardware: local machine
       prompting_notes: Integrate the research manuscript, check its proofs and compare with prior work.
@@ -129,8 +136,10 @@ fidelity:
     those cuts. It concerns attainment of the threshold. The paper marks each
     core request and each snapshot. The weight compression proof uses recursive
     coordinate elimination with a larger dimension-dependent polynomial bound
-    than the determinant argument in the paper. The complexity and serialization
-    steps are described in status.scope.
+    than the determinant argument in the paper. The encoding uses nonnegative
+    integer sizes and costs, biased binary counts and empty leaves for padding.
+    The size bound uses the maximum of one and the trace length to allow a
+    negative budget on an empty trace.
 
 review:
   status: agent-reviewed
@@ -138,7 +147,8 @@ review:
     - Automated mathematical review using GPT-6
   notes: >-
     Separate checks compared the ordered tests, guard inequalities, prefix
-    counts, interval service and coefficient bounds with the manuscript.
+    counts, interval service, gap indexing, arithmetic gates, balanced
+    trees and the projection of satisfying assignments with the manuscript.
     The literature review distinguishes exact hardness from approximation.
 
 alignment:
@@ -210,5 +220,10 @@ alignment:
       lean: Caching.gate_unique
       module: Palomar.Solution
       status: proved
+    - source: Theorem 6, linear-size 3-CNF and bijection for arbitrary request traces
+      lean: Caching.encoding
+      module: Palomar.Solution
+      status: proved
+      note: The linear bound depends only on the number of types. The theorem excludes running time.
 
 acknowledgements: Lean and Mathlib provide the proof infrastructure.

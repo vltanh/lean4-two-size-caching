@@ -35,13 +35,20 @@ The conversion of the complete row construction into a permutation of paired req
 
 ## Theorem 6
 
+[`Caching.encoding`](../TwoSizeCaching/Encoding.lean) starts with a trace of $N$ requests, a type for each page, a size and miss cost for each type, a loading policy, a capacity and an integer budget. For fixed type count $d$ it constructs a 3-CNF whose variable and clause counts are each at most $K_d\max(N,1)$. The constant is independent of the sizes, costs and thresholds. The bound allows a constant formula even when an empty trace has a negative budget.
+
+Each satisfying assignment maps to the set of gaps whose bits are true. [`Feasible`](../TwoSizeCaching/Defs.lean) checks service from an empty cache and charges the miss cost at each request without an incoming retained gap. Every feasible set within budget determines a unique assignment of the gap and auxiliary bits. Counting models therefore counts each retention set once, even if several eviction schedules realize it.
+
 | [Section 6](paper/sections/encoding.tex) | Lean result | Interpretation |
 | --- | --- | --- |
+| Gap variables | [`gap_endpoint`, `gap_steps`](../TwoSizeCaching/GapSteps.lean) | A nonfinal occurrence identifies a gap. Its variable controls the outgoing flag at that request and the incoming flag at the next request to the page. Missing flags are zero. |
 | Signed changes and trees | [`signed_changes`, `tree_summary`, `Caching.root_checks`](../TwoSizeCaching/Circuit.lean) | For supplied incoming and outgoing bits the maximum load prefix and the savings sum implement the service and budget inequalities. Zero padding is harmless. |
-| Summation over levels | [`Caching.level_bound`](../TwoSizeCaching/Circuit.lean) | On a full tree of height $h$, the sum of $(j+1)^2$ per node at level $j$ is bounded by $12\cdot2^h$. |
 | Binary weights | [`Caching.compress`, `compress_compare`, `compress_threshold`](../TwoSizeCaching/Compression.lean) | Sign preservation for radius $B$ in dimension $d$ uses coordinate elimination with bound $(2(d+2)B)^{3^{d+1}}$. The paper uses a vertex and determinants for a tighter $O_d(B^d)$ bound. Both yield logarithmic bit length at fixed dimension. |
+| Arithmetic | [Binary operations](../TwoSizeCaching/Arithmetic.lean), [`weighted_le`](../TwoSizeCaching/Comparison.lean), [count vectors](../TwoSizeCaching/Counts.lean) | At level $j$, adding a bias of $2^j$ stores each signed count in $j+2$ bits. Biases cancel in differences. With the compressed weights hardwired, multiplication and comparison cost $O_d((j+1)^2)$ gates per node. |
+| Balanced trees | [`tests`](../TwoSizeCaching/Aggregation.lean), [`Caching.level_bound`](../TwoSizeCaching/Circuit.lean) | Empty leaves contribute zero. Each node stores the sum and a vector attaining the maximum prefix weight, taking the left candidate on ties. Summing $(j+1)^2$ per node costs at most $12\cdot2^h$ on a tree of height $h$. |
 | Gate clauses | [`Caching.gate_unique`](../TwoSizeCaching/Circuit.lean) | A topologically ordered network of binary Boolean functions has exactly one satisfying extension of each input assignment to its gate equations. Output constraints select the accepting assignments. |
+| Formula construction | [`Build`](../TwoSizeCaching/Network.lean), [`to_formula`](../TwoSizeCaching/Clauses.lean) | Each binary gate gets a fresh output and its full truth table. Unit clauses fix the constants and require acceptance. Including these units, the formula has at most $4n$ clauses for $n$ auxiliary variables. |
 
-The [reference encoder](../scripts/encode.py) pairs consecutive requests and uses signed binary counters on the original coefficients. Linear size for arbitrary binary coefficients, construction of the arithmetic gates, and the complexity of optimization, counting and witness recovery are manuscript results. The generic event theorem takes retention flags as input. The generic gate theorem takes a circuit as input. Neither theorem asserts that the Python encoder correctly constructs those inputs. The [counting reference](prior-work.md#encoding-and-exact-counting) supplies the algorithm for CNF.
+Lean constructs the formula as a witness to an existence theorem. The [reference encoder](../scripts/encode.py) uses the original coefficients directly and is tested separately. The manuscript analyzes construction time, optimization, counting and witness recovery using the external [CNF counting algorithm](prior-work.md#encoding-and-exact-counting).
 
 [Recorded experiments](../scripts/results.csv) · [Reproduction and verification](verification.md)

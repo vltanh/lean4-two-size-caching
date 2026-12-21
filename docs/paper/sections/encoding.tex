@@ -103,10 +103,14 @@ savings threshold is attainable on snapshots and mixed column cuts.
 The theorem \texttt{Caching.interval\_service} starts with ordered
 pairs of requests and characterizes service on the resulting trace.
 Section~\ref{sec:trace} supplies the construction connecting these
-representations. For the encoding, Lean verifies the load and budget
-tests, the sum over levels, sign preservation and uniqueness of gate
-assignments. The circuit construction and the running time bounds are
-arguments in the manuscript.
+representations. For arbitrary request traces, \texttt{Caching.encoding}
+constructs a $3$-CNF whose variable and clause counts are each at most
+$K_d\max\{N,1\}$. Projection onto the gap variables gives a bijection
+from satisfying assignments to feasible retention sets meeting the
+budget. The proof compresses weights by coordinate elimination, which
+gives a larger polynomial bound but still uses $O_d(\log(2h))$ bits.
+The running time analysis for construction and counting lies outside
+the Lean proof.
 
 \subsection*{Implementation checks}
 The solver builds the traces and checks the cut and service constraints

@@ -16,10 +16,11 @@ one credit per snapshot in its block. The target is four credits per vertex
 at each snapshot plus the full value of all guards. The cut formulation tests
 both snapshot selections and mixed selections during each transition.
 
-The trace results use ordered pairs of request endpoints. Forced service
-reserves space for the current request. The circuit results take incoming and
-outgoing retention flags as input. The complexity classifications and the
-serialization of rows into requests belong to the manuscript.
+The interval results use ordered pairs of request endpoints. Forced
+service reserves space for the current request. On general traces the
+encoding shares a gap variable between consecutive requests to a page.
+The complexity classifications and the serialization of rows into
+requests belong to the manuscript.
 -/
 
 @[expose] public section
@@ -251,6 +252,46 @@ def gapMatrix (forced : Bool) (u v : ι → ℕ) : Matrix ℕ ι ℤ :=
 def choices (live : Finset ι) (size : ι → ℕ) (C : ℕ) : Finset (Finset ι) :=
   live.powerset.filter fun S => (∑ z ∈ S, size z) ≤ C
 
+/-- Each literal pairs a variable with the value that makes it true.
+The left summand indexes the gaps and the right summand indexes auxiliary variables. -/
+abbrev Formula (G : Type) (k : ℕ) := List (List ((G ⊕ Fin k) × Bool))
+
+def Satisfies {G : Type} {k : ℕ} (F : Formula G k) (x : G → Bool) (y : Fin k → Bool) : Prop :=
+  ∀ c ∈ F, ∃ l ∈ c, Sum.elim x y l.1 = l.2
+
+variable {P d : ℕ}
+
+/-- A gap starts at a request with a later occurrence of the same page. -/
+def gaps (page : Fin N → Fin P) : Finset (Fin N) :=
+  Finset.univ.filter fun i => ∃ j, i < j ∧ page i = page j
+
+abbrev Gap (page : Fin N → Fin P) := ↥(gaps page)
+
+def selectedGaps (page : Fin N → Fin P) (x : Gap page → Bool) : Finset (Gap page) :=
+  Finset.univ.filter fun i => x i
+
+/-- The endpoint is the first subsequent request to the page. -/
+abbrev EndsAt (page : Fin N → Fin P) (g : Gap page) (t : Fin N) : Prop :=
+  g.val < t ∧ page g.val = page t ∧ ∀ j, g.val < j → j < t → page j ≠ page t
+
+def incoming (page : Fin N → Fin P) (A : Finset (Gap page)) (t : Fin N) : Bool :=
+  decide (∃ g ∈ A, EndsAt page g t)
+
+def outgoing (page : Fin N → Fin P) (A : Finset (Gap page)) (t : Fin N) : Bool :=
+  decide (∃ g ∈ A, g.val = t)
+
+/-- Read the hit and keep flags from the selected gaps at each request. -/
+def gapTrace (page : Fin N → Fin P) (kind : Fin P → Fin d) (size cost : Fin d → ℕ)
+    (A : Finset (Gap page)) : List (Request × ℕ) :=
+  List.ofFn fun t =>
+    ((size (kind (page t)), incoming page A t, outgoing page A t), cost (kind (page t)))
+
+def Feasible (page : Fin N → Fin P) (kind : Fin P → Fin d) (size cost : Fin d → ℕ)
+    (forced : Bool) (C : ℕ) (B : ℤ) (A : Finset (Gap page)) : Prop :=
+  let rs := gapTrace page kind size cost A
+  Service forced C 0 (rs.map Prod.fst) ∧
+    (rs.map fun r => if r.1.2.1 then 0 else (r.2 : ℤ)).sum ≤ B
+
 end TwoSizeCaching
 
 open TwoSizeCaching List
@@ -356,6 +397,20 @@ theorem compress (B : ℤ) (hB : 0 < B) (w : Fin n → ℤ) :
 
 theorem gate_unique {d : ℕ} (g : Gates d n) (x : Fin d → Bool) :
     ∃! y, gateClauses g x y := by
+  sorry
+
+/-- **Theorem 6** (`thm:upper`), the encoding. For fixed type count the same
+linear bound holds for every trace, policy, capacity, budget and choice of
+weights. Forgetting auxiliary variables gives the bijection. The size
+bound allows a constant formula on the empty trace for negative budgets. -/
+theorem encoding (d : ℕ) :
+    ∃ K : ℕ, ∀ {N P : ℕ} (page : Fin N → Fin P) (kind : Fin P → Fin d)
+      (size cost : Fin d → ℕ) (forced : Bool) (C : ℕ) (B : ℤ),
+      ∃ n, ∃ F : Formula (Gap page) n,
+        (gaps page).card + n ≤ K * max N 1 ∧ F.length ≤ K * max N 1 ∧ F.length ≤ 4 * n ∧
+        (∀ c ∈ F, c.length ≤ 3) ∧
+        Set.BijOn (fun a : (Gap page → Bool) × (Fin n → Bool) => selectedGaps page a.1)
+          {a | Satisfies F a.1 a.2} {A | Feasible page kind size cost forced C B A} := by
   sorry
 
 end Caching

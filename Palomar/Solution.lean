@@ -111,4 +111,18 @@ theorem gate_unique {d : ℕ} (g : Gates d n) (x : Fin d → Bool) :
     ∃! y, gateClauses g x y := by
   exact TwoSizeCaching.gate_unique g x
 
+/-- **Theorem 6** (`thm:upper`), the encoding. For fixed type count the same
+linear bound holds for every trace, policy, capacity, budget and choice of
+weights. Forgetting auxiliary variables gives the bijection. The size
+bound allows a constant formula on the empty trace for negative budgets. -/
+theorem encoding (d : ℕ) :
+    ∃ K : ℕ, ∀ {N P : ℕ} (page : Fin N → Fin P) (kind : Fin P → Fin d)
+      (size cost : Fin d → ℕ) (forced : Bool) (C : ℕ) (B : ℤ),
+      ∃ n, ∃ F : Formula (Gap page) n,
+        (gaps page).card + n ≤ K * max N 1 ∧ F.length ≤ K * max N 1 ∧ F.length ≤ 4 * n ∧
+        (∀ c ∈ F, c.length ≤ 3) ∧
+        Set.BijOn (fun a : (Gap page → Bool) × (Fin n → Bool) => selectedGaps page a.1)
+          {a | Satisfies F a.1 a.2} {A | Feasible page kind size cost forced C B A} := by
+  exact TwoSizeCaching.encoding d
+
 end Caching
